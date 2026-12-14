@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multivers Escape · Hall des portails</title>
-<meta name="claude:search" content="Hall des portails en 3D d'un site de visite virtuelle : une île flottante au-dessus d'une mer de nuages, avec six portails animés vers des univers de la culture pop. On s'y promène avec les flèches ou une manette, la caméra se tourne à la souris, et on entre dans un portail pour choisir son univers d'entrée. Rendu de jeu vidéo stylisé : ciel bleu, herbe qui ondule, cascade, nuages qui dérivent, ambiances jour, aurore et nuit.">
+<meta name="claude:search" content="Hall des portails en 3D d'un site de visite virtuelle : une île flottante au-dessus d'une mer de nuages, avec six portails animés vers des univers de la culture pop. On s'y promène avec les flèches ou une manette, la caméra se tourne à la souris, et on entre dans un portail pour choisir son univers d'entrée. Un questionnaire obligatoire fait choisir le mode guidé ou exploration, et les réglages règlent la quantité d'anecdotes. Rendu de jeu vidéo stylisé avec textures procédurales : ciel bleu, herbe qui ondule, cascade, nuages qui dérivent, ambiances jour, aurore et nuit.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@ body.ready #loader{opacity:0;pointer-events:none}
 #map{width:168px;height:168px;display:block}
 .tools{top:200px;right:18px;display:flex;gap:8px;pointer-events:auto}
 .tools .btn{font-size:14px;padding:8px 14px}
-#settings{top:262px;right:18px;width:290px;padding:18px;pointer-events:auto;text-shadow:none}
+#settings{top:262px;right:18px;width:370px;padding:18px;pointer-events:auto;text-shadow:none}
 #settings h2{margin:0 0 12px;font-size:20px}
 #settings .row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .chip{font:600 14px Fredoka,sans-serif;border-radius:99px;padding:8px 14px;min-height:40px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
@@ -71,7 +71,7 @@ body.ready #loader{opacity:0;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.intro .brand,body.intro .mapbox,body.intro .tools,body.intro .keys,body.intro #prompt{opacity:0;pointer-events:none}
 </style>
-<header class="hud glass brand"><h1>Multivers Escape</h1><p>Hall des portails · choisis ton univers d'entrée</p></header>
+<header class="hud glass brand"><h1>Multivers Escape</h1><p id="brandSub">Hall des portails · choisis ton univers d'entrée</p></header>
 <div class="hud glass mapbox" aria-hidden="true"><canvas id="map" width="336" height="336"></canvas></div>
 <div class="hud tools">
   <button class="btn" id="btnAmb" title="Changer l'ambiance du hall">Ambiance : Jour</button>
@@ -82,6 +82,12 @@ body.intro .brand,body.intro .mapbox,body.intro .tools,body.intro .keys,body.int
   <div class="row" role="group" aria-label="Qualité graphique"><span>Qualité</span>
     <button class="chip" data-q="haute" aria-pressed="true">Haute</button>
     <button class="chip" data-q="basse" aria-pressed="false">Économe</button></div>
+  <div class="row" role="group" aria-label="Mode de voyage"><span>Mode</span>
+    <button class="chip" data-mode-set="guide" aria-pressed="false">Guidé</button>
+    <button class="chip" data-mode-set="exploration" aria-pressed="false">Exploration</button></div>
+  <div class="row" role="group" aria-label="Quantité d'anecdotes"><span>Anecdotes</span>
+    <button class="chip" data-dens="essentiel" aria-pressed="true">Peu (3)</button>
+    <button class="chip" data-dens="riche" aria-pressed="false">Beaucoup (5-7)</button></div>
   <label class="chk"><input type="checkbox" id="optReduce"> Réduire les animations</label>
   <label class="chk"><input type="checkbox" id="optInvert"> Inverser la caméra verticale</label>
   <button class="btn" id="setClose">Fermer</button>
@@ -109,6 +115,18 @@ body.intro .brand,body.intro .mapbox,body.intro .tools,body.intro .keys,body.int
 #arrive .swatch{width:74px;height:74px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c) 55%,transparent 72%);box-shadow:0 0 40px var(--c)}
 #start{left:max(5vw,24px);transform:translateY(-50%);width:min(520px,calc(100% - 48px));text-align:left}
 #start .ctl{margin-left:0}
+.modes{border:0;margin:0 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes legend{font-size:18px;font-weight:600;margin-bottom:10px;padding:0}
+.req{font-size:13px;font-weight:600;margin-left:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.22)}
+.mode{display:grid;gap:6px;align-content:start;text-align:left;font:500 14px/1.35 Fredoka,"Trebuchet MS",sans-serif;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.6);border-radius:18px;padding:14px 16px;min-height:112px;cursor:pointer;transition:transform .12s,background .12s;text-shadow:0 2px 8px rgba(0,25,60,.4)}
+.mode b{font-size:20px;font-weight:700}
+.mode:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.mode[aria-pressed=true]{background:#fff;color:#0c3a6c;border-color:#fff;box-shadow:0 4px 0 #9fc6ec;text-shadow:none}
+.mode:focus-visible{outline:3px solid #ffe05a;outline-offset:3px}
+.hint{margin:6px 0 14px;font-size:14px;opacity:.92;min-height:20px}
+.hint.warn{color:#ffe05a;opacity:1;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.ctl.small{display:block;max-width:none;font-size:13px;line-height:2.1;margin:14px 0 0;opacity:.92}
 #srnav:focus-within{left:20px;top:110px;z-index:8;display:grid;gap:6px;padding:14px;background:rgba(10,36,76,.85);border-radius:16px}
 #nogl{z-index:8}
 </style>
@@ -117,14 +135,15 @@ body.intro .brand,body.intro .mapbox,body.intro .tools,body.intro .keys,body.int
 <section class="dialog" id="start" hidden role="dialog" aria-modal="true" aria-labelledby="startT">
   <p class="tag">Hall des portails</p>
   <h2 id="startT">Multivers Escape</h2>
-  <p class="lead">Une île flotte au-dessus des nuages. Six portails, six univers. Le premier que tu traverses devient ton univers d'entrée et change toute la suite du voyage.</p>
-  <ul class="ctl">
-    <li><span class="k">↑ ↓ ← →</span> ou <span class="k">Z Q S D</span> se déplacer, <span class="k">Maj</span> courir</li>
-    <li><span class="k">Clic + glisser</span> tourner la caméra, <span class="k">Molette</span> zoomer</li>
-    <li><span class="k">Espace</span> sauter, <span class="k">Entrée</span> entrer dans un portail</li>
-    <li>Manette : stick gauche pour marcher, stick droit pour la caméra, <span class="k">A</span> pour sauter ou entrer</li>
-  </ul>
-  <button class="btn big" id="btnPlay">Jouer</button>
+  <p class="lead">Une île flotte au-dessus des nuages. Six portails, six univers. Le premier que tu traverses devient ton univers d'entrée.</p>
+  <fieldset class="modes">
+    <legend>Comment veux-tu voyager ? <span class="req">Choix obligatoire</span></legend>
+    <button type="button" class="mode" data-mode="guide" aria-pressed="false"><b>Mode guidé</b><span>Le multivers choisit ton prochain univers, d'après les goûts des autres voyageurs.</span></button>
+    <button type="button" class="mode" data-mode="exploration" aria-pressed="false"><b>Mode exploration</b><span>À chaque objet-portail trouvé, tu choisis toi-même entre 2 univers.</span></button>
+  </fieldset>
+  <p class="hint" id="modeHint" aria-live="polite">Choisis un mode pour commencer.</p>
+  <button class="btn big" id="btnPlay" disabled>Jouer</button>
+  <p class="ctl small"><span class="k">↑↓←→</span> ou <span class="k">ZQSD</span> marcher · <span class="k">Clic + glisser</span> caméra · <span class="k">Espace</span> sauter · <span class="k">Entrée</span> entrer · manette compatible</p>
 </section>
 
 <section class="dialog" id="arrive" hidden role="dialog" aria-modal="true" aria-labelledby="arriveT">
@@ -165,8 +184,9 @@ const UNIVERS = [
   { slug:'totally-spies',   nom:'Totally Spies',   sous:'QG du WOOHP',              couleur:'#FF4FB4' },
 ];
 // redirection:true => le portail charge la page de l'univers (ex. univers.php?slug=mario)
-// Un événement window "multivers:portail" est aussi émis : { slug, nom } (pour POST /api/parcours/{id}/univers)
-const CONFIG = { redirection:false, url: slug => `univers.php?slug=${encodeURIComponent(slug)}` };
+// Événements window : "multivers:portail" { slug, nom, mode, densite } et "multivers:reglages" { mode, densite, ambiance }.
+// L'état courant est aussi lisible dans window.MULTIVERS (pour POST /api/parcours et /api/parcours/{id}/univers).
+const CONFIG = { redirection:false, url: slug => `univers.php?slug=${encodeURIComponent(slug)}&mode=${mode || 'guide'}&densite=${densite}` };
 
 const $ = s => document.querySelector(s);
 const V3 = THREE.Vector3;
@@ -181,6 +201,9 @@ const save = () => { try { localStorage.setItem('multivers-hall', JSON.stringify
 let reduceMotion = typeof store.reduce === 'boolean' ? store.reduce : matchMedia('(prefers-reduced-motion: reduce)').matches;
 let invertY = !!store.invert;
 let quality = store.quality === 'basse' ? 'basse' : 'haute';
+let mode = null; // choix obligatoire à chaque lancement (questionnaire)
+let densite = store.densite === 'riche' ? 'riche' : 'essentiel';
+const MODES = { guide: 'Mode guidé', exploration: 'Mode exploration' };
 
 function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const rand = mulberry32(20261209);
@@ -226,9 +249,9 @@ const sunDir = new V3(0.52, 0.76, 0.38).normalize();
 
 /* ---------- ambiances (couleur du hall, F3) ---------- */
 const AMB = {
-  jour:   { nom:'Jour',   top:'#1f6fd0', mid:'#93cdfc', bot:'#e6f5ff', fog:'#c4e0fa', sun:'#fff0d4', sunI:3.1, hs:'#d2eaff', hg:'#5c8a3a', hI:1.35, exp:0.95,  stars:0, ce:0.30, sg:1.0 },
-  aurore: { nom:'Aurore', top:'#3a56a6', mid:'#ffb995', bot:'#ffe7cf', fog:'#f6cfb2', sun:'#ffb06a', sunI:2.8, hs:'#ffd9bf', hg:'#6c7a3a', hI:1.4, exp:1.05, stars:0, ce:0.30, sg:1.2 },
-  nuit:   { nom:'Nuit',   top:'#030820', mid:'#132250', bot:'#22336a', fog:'#18264e', sun:'#a8bfff', sunI:0.9, hs:'#3a5196', hg:'#1b2a22', hI:0.75, exp:1.2, stars:1, ce:0.10, sg:0.5 },
+  jour:   { nom:'Jour',   top:'#1f6fd0', mid:'#93cdfc', bot:'#e6f5ff', fog:'#c4e0fa', sun:'#fff0d4', sunI:3.1, hs:'#d2eaff', hg:'#5c8a3a', hI:1.05, exp:0.95,  stars:0, ce:0.30, sg:1.0 },
+  aurore: { nom:'Aurore', top:'#3a56a6', mid:'#ffb995', bot:'#ffe7cf', fog:'#f6cfb2', sun:'#ffb06a', sunI:2.8, hs:'#ffd9bf', hg:'#6c7a3a', hI:1.1, exp:1.05, stars:0, ce:0.30, sg:1.2 },
+  nuit:   { nom:'Nuit',   top:'#030820', mid:'#132250', bot:'#22336a', fog:'#18264e', sun:'#a8bfff', sunI:0.9, hs:'#3a5196', hg:'#1b2a22', hI:0.6, exp:1.2, stars:1, ce:0.10, sg:0.5 },
 };
 const AMB_KEYS = Object.keys(AMB);
 let ambKey = AMB[store.amb] ? store.amb : 'jour';
@@ -238,6 +261,7 @@ function ambSet(key, instant){
   for (const k of ['top','mid','bot','fog','sun','hs','hg']) { ambTgt[k] = new THREE.Color(a[k]); if (instant || !ambCur[k]) ambCur[k] = ambTgt[k].clone(); }
   for (const k of ['sunI','hI','exp','stars','ce','sg']) { ambTgt[k] = a[k]; if (instant || ambCur[k] === undefined) ambCur[k] = a[k]; }
   $('#btnAmb').textContent = 'Ambiance : ' + a.nom;
+  updateEnv();
 }
 
 /* ---------- ciel ---------- */
@@ -257,6 +281,19 @@ const skyMat = new THREE.ShaderMaterial({
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 40, 20), skyMat);
 sky.frustumCulled = false;
 scene.add(sky);
+// reflets : le ciel sert de carte d'environnement (eau, cristal, pièces, pierre)
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(), envSkyMat = skyMat.clone();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), envSkyMat));
+let envRT = null;
+scene.environmentIntensity = 0.45;
+function updateEnv(){
+  for (const k of ['top', 'mid', 'bot']) envSkyMat.uniforms[k].value.copy(ambTgt[k]);
+  envSkyMat.uniforms.sunGain.value = 0.25;
+  const rt = pmrem.fromScene(envScene, 0, 0.1, 200);
+  if (envRT) envRT.dispose();
+  envRT = rt; scene.environment = rt.texture;
+}
 
 const starGeo = new THREE.BufferGeometry();
 { const a = []; for (let i = 0; i < 1600; i++) { const u = rand() * 2 - 1, th = rand() * Math.PI * 2, s = Math.sqrt(1 - u * u); const y = Math.abs(u) * 0.9 + 0.05; a.push(Math.cos(th) * s * 1000, y * 1000, Math.sin(th) * s * 1000); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }
@@ -320,8 +357,8 @@ function groundColor(x, z, h, out){
 const SEG = 200;
 const ERS = Array.from({ length: SEG }, (_, j) => edgeR(j / SEG * Math.PI * 2));
 function buildTop(){
-  const RINGS = 80, pos = [], col = [], idx = [];
-  const push = (x, z) => { const h = terrainHeight(x, z); pos.push(x, h, z); groundColor(x, z, h, tmpC); col.push(tmpC.r, tmpC.g, tmpC.b); };
+  const RINGS = 80, pos = [], col = [], idx = [], uvs = [], pth = [];
+  const push = (x, z) => { const h = terrainHeight(x, z); pos.push(x, h, z); groundColor(x, z, h, tmpC); col.push(tmpC.r, tmpC.g, tmpC.b); uvs.push(x * 0.22, z * 0.22); pth.push(smooth(0.45, -0.35, pathDist(x, z)) * (Math.hypot(x, z) < 7.3 ? 0.55 : 1)); };
   push(0, 0);
   for (let i = 1; i <= RINGS; i++) { const t = i / RINGS; for (let j = 0; j < SEG; j++) { const a = j / SEG * Math.PI * 2, r = ERS[j] * t; push(Math.cos(a) * r, Math.sin(a) * r); } }
   for (let j = 0; j < SEG; j++) idx.push(0, 1 + (j + 1) % SEG, 1 + j);
@@ -332,17 +369,19 @@ function buildTop(){
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute('aPath', new THREE.Float32BufferAttribute(pth, 1));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  const m = new THREE.Mesh(g, terrainMaterial());
   m.receiveShadow = true;
   return m;
 }
 function buildUnder(){
-  const LV = 18, DEPTH = 30, pos = [], col = [], idx = [];
+  const LV = 18, DEPTH = 30, C1 = SEG + 1, pos = [], col = [], uvs = [], idx = [];
   for (let lv = 0; lv <= LV; lv++) {
     const t = lv / LV;
-    for (let j = 0; j < SEG; j++) {
-      const a = j / SEG * Math.PI * 2, er = ERS[j], ca = Math.cos(a), sa = Math.sin(a);
+    for (let jj = 0; jj <= SEG; jj++) {
+      const j = jj % SEG, a = j / SEG * Math.PI * 2, er = ERS[j], ca = Math.cos(a), sa = Math.sin(a);
       let x, y, z;
       if (lv === 0) { x = ca * er; z = sa * er; y = terrainHeight(x, z); col.push(PAL.rim.r, PAL.rim.g, PAL.rim.b); }
       else {
@@ -355,20 +394,22 @@ function buildUnder(){
         else { tmpC.copy(PAL.rock1).lerp(PAL.rock2, band); tmpC.lerp(PAL.rock3, smooth(0.35, 1, d) * 0.75); }
         col.push(tmpC.r, tmpC.g, tmpC.b);
       }
-      pos.push(x, y, z);
+      pos.push(x, y, z); uvs.push(jj / SEG * 16, -y / 7);
     }
   }
-  const tip = pos.length / 3; pos.push(0, -1.3 - DEPTH * 1.25, 0); col.push(PAL.rock3.r, PAL.rock3.g, PAL.rock3.b);
+  const tip = pos.length / 3; pos.push(0, -1.3 - DEPTH * 1.25, 0); col.push(PAL.rock3.r, PAL.rock3.g, PAL.rock3.b); uvs.push(0.5, (1.3 + DEPTH * 1.25) / 7);
   for (let lv = 0; lv < LV; lv++) for (let j = 0; j < SEG; j++) {
-    const a = lv * SEG + j, b = lv * SEG + (j + 1) % SEG, c = (lv + 1) * SEG + j, d = (lv + 1) * SEG + (j + 1) % SEG;
+    const a = lv * C1 + j, b = a + 1, c = (lv + 1) * C1 + j, d = c + 1;
     idx.push(a, b, c, b, d, c);
   }
-  for (let j = 0; j < SEG; j++) idx.push(LV * SEG + j, LV * SEG + (j + 1) % SEG, tip);
+  for (let j = 0; j < SEG; j++) idx.push(LV * C1 + j, LV * C1 + j + 1, tip);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  const rt = TEX.rock.clone(); rt.needsUpdate = true;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, map: rt, bumpMap: rt, bumpScale: 2.5 }));
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
@@ -382,14 +423,86 @@ const anims = [];
 let dotTex;
 { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); dotTex = new THREE.CanvasTexture(cv); }
 
+/* ---------- textures procédurales : générées au chargement, aucune image externe ---------- */
+function makeVNoise(seed){
+  const r = mulberry32(seed), N = 256, tb = new Float32Array(N * N); for (let i = 0; i < tb.length; i++) tb[i] = r();
+  return (x, y, px, py) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, wx = a => ((a % px) + px) % px, wy = a => ((a % py) + py) % py;
+    const g = (i, j) => tb[wx(i) * N + wy(j)], u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = g(xi, yi), b = g(xi + 1, yi), c = g(xi, yi + 1), d = g(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+const VN = makeVNoise(77);
+const fbm = (u, v, fx, fy, oct) => { let s = 0, a = 0.5, n = 0; for (let o = 0; o < oct; o++) { s += a * VN(u * fx, v * fy, fx, fy); n += a; a *= 0.5; fx *= 2; fy *= 2; } return s / n; };
+const hashN = (x, y) => { const q = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return q - Math.floor(q); };
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function texFrom(size, fn){
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(size, size), d = img.data;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const c = fn(x / size, y / size, x, y), i = (y * size + x) * 4; d[i] = c[0] * 255; d[i + 1] = c[1] * 255; d[i + 2] = c[2] * 255; d[i + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = maxAniso;
+  return t;
+}
+const TEX = {};
+const gray = k => [k, k, k];
+function buildTextures(){
+  // herbe : variations douces + petits points clairs et sombres
+  TEX.grass = texFrom(512, (u, v, x, y) => { const b = fbm(u, v, 8, 8, 4), f = fbm(u, v, 64, 64, 2), h = hashN(x, y); let k = 0.72 + 0.2 * b + 0.1 * f; if (h > 0.985) k += 0.12; else if (h < 0.02) k -= 0.12; return gray(clamp(k, 0.55, 1)); });
+  // graviers des chemins (Voronoï qui se répète)
+  const G = 12, pts = [], pr = mulberry32(5);
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) pts.push([(i + 0.15 + pr() * 0.7) / G, (j + 0.15 + pr() * 0.7) / G, 0.8 + pr() * 0.2]);
+  TEX.pebble = texFrom(512, (u, v) => {
+    let d1 = 9, d2 = 9, sh = 1; const ci = Math.floor(u * G), cj = Math.floor(v * G);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const p = pts[((ci + di + G) % G) * G + ((cj + dj + G) % G)]; let dx = p[0] - u, dy = p[1] - v; dx -= Math.round(dx); dy -= Math.round(dy); const dd = Math.hypot(dx, dy); if (dd < d1) { d2 = d1; d1 = dd; sh = p[2]; } else if (dd < d2) d2 = dd; }
+    return gray(clamp((0.6 + 0.4 * smooth(0, 0.022, d2 - d1)) * sh * (0.92 + 0.08 * fbm(u, v, 32, 32, 2)), 0.42, 1));
+  });
+  // pierre taillée (portails, socles, pas japonais)
+  TEX.stone = texFrom(256, (u, v, x, y) => { const b = fbm(u, v, 8, 8, 4), h = hashN(x + 3, y), cr = Math.abs(fbm(u, v, 4, 4, 4) - 0.5) < 0.012 ? -0.16 : 0; return gray(clamp(0.8 + 0.16 * b + (h > 0.93 ? 0.06 : h < 0.07 ? -0.07 : 0) + cr, 0.5, 1)); });
+  // roche en strates avec fissures (dessous de l'île, îlots)
+  TEX.rock = texFrom(512, (u, v) => { const w = fbm(u, v, 4, 4, 3), band = Math.sin((v * 22 + w * 3) * Math.PI) * 0.5 + 0.5, n = fbm(u, v, 16, 16, 3), ridge = 1 - Math.abs(2 * fbm(u, v, 8, 8, 4) - 1); return gray(clamp(0.66 + 0.14 * band + 0.2 * n - (ridge > 0.94 ? 0.22 : 0), 0.4, 1)); });
+  // écorce (stries verticales)
+  TEX.bark = texFrom(256, (u, v) => { const n = fbm(u, v, 24, 3, 3), m = fbm(u, v, 8, 1, 2); return gray(clamp(0.62 + 0.3 * n + 0.08 * m - (n < 0.32 ? 0.12 : 0), 0.4, 1)); });
+  // eau : carte de normales tirée d'un relief de bruit
+  const S = 256, hg = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) hg[y * S + x] = fbm(x / S, y / S, 6, 6, 4);
+  const H = (a, b) => hg[((b + S) % S) * S + ((a + S) % S)];
+  TEX.water = texFrom(S, (u, v, x, y) => { const dx = (H(x + 1, y) - H(x - 1, y)) * 6, dy = (H(x, y + 1) - H(x, y - 1)) * 6, l = Math.hypot(dx, dy, 1); return [-dx / l * 0.5 + 0.5, -dy / l * 0.5 + 0.5, 1 / l * 0.5 + 0.5]; });
+}
+function texClone(key, rx = 1, ry = 1){ const t = TEX[key].clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return t; }
+function texMat(color, key, rep = [1, 1], bump = 1.5, o = {}){ const m = mat(color, o), t = texClone(key, rep[0], rep[1]); m.map = t; m.bumpMap = t; m.bumpScale = bump; return m; }
+function applyTextures(){
+  for (const [m, k, rep, b] of [[stoneMat, 'stone', [2, 1], 1.6], [stoneDark, 'stone', [2, 1], 1.6], [trunkMat, 'bark', [2, 1], 2.2]]) { const t = texClone(k, rep[0], rep[1]); m.map = t; m.bumpMap = t; m.bumpScale = b; m.needsUpdate = true; }
+}
+function terrainMaterial(){
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: TEX.grass, bumpMap: TEX.grass, bumpScale: 1.3 });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uPebble = { value: TEX.pebble };
+    sh.vertexShader = 'attribute float aPath;\nvarying float vPath;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvPath = aPath;');
+    sh.fragmentShader = 'uniform sampler2D uPebble;\nvarying float vPath;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 gD = texture2D(map, vMapUv); vec4 pD = texture2D(uPebble, vMapUv * 1.7); diffuseColor *= mix(gD, pD, vPath);');
+  };
+  return m;
+}
+// ombrage peint à la main : faces du bas plus sombres, faces du haut plus claires
+function tintFaces(g, lo = 0.66, hi = 1.12, seed = 1){
+  const r = mulberry32(seed), p = g.attributes.position; g.computeBoundingBox();
+  const y0 = g.boundingBox.min.y, y1 = g.boundingBox.max.y, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i += 3) {
+    const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, t = (cy - y0) / (y1 - y0 || 1), k = (lo + (hi - lo) * t) * (0.93 + r() * 0.12);
+    for (let q = 0; q < 3; q++) { c[(i + q) * 3] = k; c[(i + q) * 3 + 1] = k; c[(i + q) * 3 + 2] = k * 0.97; }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
+}
+
 /* ---------- arbres ---------- */
 const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 2.6, 7); trunkGeo.translate(0, 1.3, 0);
 const trunkMat = mat('#8a5a33');
-const leafGeos = [new THREE.IcosahedronGeometry(1.6, 1), new THREE.IcosahedronGeometry(1.25, 1), new THREE.IcosahedronGeometry(1.0, 1)];
-const leafMats = ['#3e9e3b', '#59bd47', '#76d457'].map(c => mat(c, { roughness: 0.8 }));
-const pineMat = mat('#2e8a42', { roughness: 0.8 });
-const blossomMats = ['#ffffff', '#ffe4f2', '#e3f4ff'].map(c => mat(c, { roughness: 0.75 }));
-const coneGeos = [new THREE.ConeGeometry(1.9, 2.4, 8), new THREE.ConeGeometry(1.5, 2.1, 8), new THREE.ConeGeometry(1.05, 1.8, 8)];
+const leafGeos = [new THREE.IcosahedronGeometry(1.6, 1), new THREE.IcosahedronGeometry(1.25, 1), new THREE.IcosahedronGeometry(1.0, 1)].map((g, i) => tintFaces(g, 0.62, 1.15, 10 + i));
+const leafMats = ['#3e9e3b', '#59bd47', '#76d457'].map(c => mat(c, { roughness: 0.8, vertexColors: true }));
+const pineMat = mat('#2e8a42', { roughness: 0.8, vertexColors: true });
+const blossomMats = ['#ffffff', '#ffe4f2', '#e3f4ff'].map(c => mat(c, { roughness: 0.75, vertexColors: true }));
+const coneGeos = [new THREE.ConeGeometry(1.9, 2.4, 8), new THREE.ConeGeometry(1.5, 2.1, 8), new THREE.ConeGeometry(1.05, 1.8, 8)].map((g, i) => tintFaces(g.toNonIndexed(), 0.6, 1.1, 20 + i));
 const trees = [];
 function makeTree(kind, s){
   const g = new THREE.Group();
@@ -559,9 +672,12 @@ function cloudGeo(seed){
     parts.push(g);
   }
   const m = mergeGeometries(parts); m.scale(1, 0.72, 1); m.computeVertexNormals();
+  const nr = m.attributes.normal, cc = new Float32Array(nr.count * 3);
+  for (let i = 0; i < nr.count; i++) { const t = smooth(-0.55, 0.85, nr.getY(i)); cc[i * 3] = 0.78 + 0.22 * t; cc[i * 3 + 1] = 0.84 + 0.16 * t; cc[i * 3 + 2] = 0.95 + 0.05 * t; }
+  m.setAttribute('color', new THREE.BufferAttribute(cc, 3));
   return m;
 }
-const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#c4d8f0', emissiveIntensity: 0.3 });
+const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#c4d8f0', emissiveIntensity: 0.3, vertexColors: true });
 const cloudSets = [];
 function buildClouds(){
   const per = 30;
@@ -595,11 +711,13 @@ function updateClouds(dt, t){
 
 /* ================= CONSTRUCTION ================= */
 const floaters = [], vines = [], birds = [];
-let grass, pollen, pollenData, mist, mistData, crystal, shards, player;
+let grass, pollen, pollenData, mist, mistData, crystal, shards, player, waterNormal;
 const GRASS_N = 34000;
 
 async function build(){
-  setLoad("Sculpture de l'île…", 15); await tick();
+  setLoad('Peinture des textures…', 8); await tick();
+  buildTextures(); applyTextures();
+  setLoad("Sculpture de l'île…", 18); await tick();
   ambSet(ambKey, true);
   const top = buildTop(), under = buildUnder();
   scene.add(top, under);
@@ -674,7 +792,7 @@ async function build(){
     const spots = [];
     for (const p of PORT) for (let d = 8.6; d < PR - 4.6; d += 1.55) { const s = d / PR; spots.push([p.x * s + Math.sin(d * 3) * 0.35, p.z * s + Math.cos(d * 3) * 0.35]); }
     for (let k = 0; k < 90; k++) { const a = k / 90 * Math.PI * 2; if (PORT.some(p => Math.abs(Math.atan2(Math.sin(a - p.a), Math.cos(a - p.a))) < 0.2)) continue; spots.push([Math.cos(a) * PR, Math.sin(a) * PR]); }
-    const st = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.56, 0.14, 7), mat('#ddd6c4'), spots.length);
+    const st = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.56, 0.14, 7), texMat('#ddd6c4', 'stone', [1, 1], 1.6), spots.length);
     spots.forEach(([x, z], i) => { dummy.position.set(x, terrainHeight(x, z) + 0.04, z); dummy.rotation.set(0, rand() * 3, 0); dummy.scale.set(rr(0.8, 1.15), 1, rr(0.8, 1.15)); dummy.updateMatrix(); st.setMatrixAt(i, dummy.matrix); });
     st.receiveShadow = true; scene.add(st);
     // lanternes
@@ -697,7 +815,7 @@ async function build(){
       colliders.push({ x, z, r: 0.5 * s }); pts.push([x, z]); placed++;
     }
     // rochers
-    const rm = mat('#a8a49c');
+    const rm = texMat('#a8a49c', 'stone', [1, 1], 2.2);
     for (let k = 0, g2 = 0; k < 22 && g2 < 600; g2++) {
       const r = rr(8, 39), a = rand() * 6.28, x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (r > edgeR(a) - 1.5 || pathDist(x, z) < 1.4 || PORT.some(p => Math.hypot(x - p.x, z - p.z) < 6.5) || Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.5) continue;
@@ -709,7 +827,7 @@ async function build(){
 
   setLoad("Mise en eau de la cascade…", 72); await tick();
   { // étang + cascade
-    const water = mesh(new THREE.CircleGeometry(POND.r, 56), new THREE.MeshStandardMaterial({ color: '#39b6ff', emissive: '#0b5a96', emissiveIntensity: 0.4, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.86 }), { x: POND.x, y: POND.level, z: POND.z, cast: false, recv: true });
+    const water = mesh(new THREE.CircleGeometry(POND.r, 56), new THREE.MeshStandardMaterial({ color: '#39b6ff', emissive: '#0b5a96', emissiveIntensity: 0.25, roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.88, normalMap: (waterNormal = texClone('water', 3, 3)), normalScale: new THREE.Vector2(0.55, 0.55) }), { x: POND.x, y: POND.level, z: POND.z, cast: false, recv: true });
     water.rotation.x = -Math.PI / 2; scene.add(water);
     const ex = edgeR(0), N = 50, pos = [], uv = [], idx = [];
     for (let k = 0; k <= N; k++) { const t = k / N, x = ex - 0.8 + 2.2 * Math.sqrt(t) + 3 * t, y = POND.level - 0.04 - 54 * Math.pow(t, 1.6), w = 2.0 + 2.8 * t; pos.push(x, y, -w, x, y, w); uv.push(0, t, 1, t); }
@@ -735,14 +853,14 @@ async function build(){
 
   setLoad('Lancement des îlots…', 82); await tick();
   { // lianes
-    const vm = mat('#3d8c35', { flatShading: false });
+    const vm = mat('#3d8c35', { flatShading: false }), vineLeaf = mat('#59bd47', { roughness: 0.8 });
     for (let k = 0; k < 24; k++) {
       const j = Math.floor(rand() * SEG), a = j / SEG * Math.PI * 2, er = ERS[j] * 0.985, x = Math.cos(a) * er, z = Math.sin(a) * er;
       const L = rr(2.5, 7.5), ox = Math.cos(a), oz = Math.sin(a);
       const curve = new THREE.CatmullRomCurve3([new V3(0, 0, 0), new V3(ox * 0.5, -L * 0.4, oz * 0.5), new V3(ox * 0.25, -L, oz * 0.25)]);
       const v = new THREE.Group(); v.position.set(x, terrainHeight(x, z) - 0.3, z);
       v.add(mesh(new THREE.TubeGeometry(curve, 12, 0.07, 5), vm));
-      for (let q = 1; q < 4; q++) { const p = curve.getPoint(q / 4); const lf = mesh(new THREE.SphereGeometry(0.16, 6, 4), leafMats[1], { x: p.x, y: p.y, z: p.z, cast: false }); lf.scale.set(1.4, 0.4, 0.9); v.add(lf); }
+      for (let q = 1; q < 4; q++) { const p = curve.getPoint(q / 4); const lf = mesh(new THREE.SphereGeometry(0.16, 6, 4), vineLeaf, { x: p.x, y: p.y, z: p.z, cast: false }); lf.scale.set(1.4, 0.4, 0.9); v.add(lf); }
       v.userData.ph = rand() * 6.28; scene.add(v); vines.push(v);
     }
     // îlots flottants
@@ -754,13 +872,13 @@ async function build(){
       const cg = new THREE.ConeGeometry(0.88, 2.6, 11, 3); const cp = cg.attributes.position;
       for (let i = 0; i < cp.count; i++) { const vx = cp.getX(i), vy = cp.getY(i), vz = cp.getZ(i); const d = 1 + n2(vx * 1.7 + k, vz * 1.7 + vy) * 0.35; cp.setXYZ(i, vx * d, vy, vz * d); }
       cg.computeVertexNormals();
-      const rock = mesh(cg, mat('#8f8475'), { y: -1.9 }); rock.rotation.x = Math.PI; rock.scale.set(s, s * 0.85, s); g.add(rock);
+      const rock = mesh(cg, texMat('#8f8475', 'rock', [2, 1], 2.2), { y: -1.9 }); rock.rotation.x = Math.PI; rock.scale.set(s, s * 0.85, s); g.add(rock);
       if (k % 3 !== 2) { const t = makeTree(rand() < 0.5 ? 'rond' : 'pin', s * 0.2); t.position.y = 0.2; g.add(t); trees.push(t); }
       else { const cm = new THREE.MeshStandardMaterial({ color: '#e9fbff', emissive: '#53d3ff', emissiveIntensity: 1.6, flatShading: true }); for (let q = 0; q < 3; q++) { const c = mesh(new THREE.OctahedronGeometry(0.5 + q * 0.2, 0), cm, { x: (q - 1) * 0.8, y: 0.8 + q * 0.2 }); c.scale.y = 1.7; g.add(c); } }
       g.userData = { y, ph: rand() * 6.28, amp: rr(0.5, 1.3) }; scene.add(g); floaters.push(g);
     }
     // rochers flottants sous l'île
-    const fm = mat('#9b8f80');
+    const fm = texMat('#9b8f80', 'rock', [1, 1], 2.2);
     for (let k = 0; k < 14; k++) {
       const a = rand() * 6.28, rad = rr(40, 56), y = rr(-22, -3), s = rr(0.7, 2.2);
       const m = mesh(new THREE.DodecahedronGeometry(1, 0), fm, { x: Math.cos(a) * rad, y, z: Math.sin(a) * rad }); m.scale.set(s, s * 0.8, s);
@@ -885,7 +1003,7 @@ function enterPortal(i){
   warp = { p, t: 0, from: P.pos.clone(), to: p.g.localToWorld(new V3(0, p.ringY - 1, 0)), done: false };
   $('#warp').style.setProperty('--c', p.couleur);
   store.dernier = p.slug; save();
-  window.dispatchEvent(new CustomEvent('multivers:portail', { detail: { slug: p.slug, nom: p.nom } }));
+  window.dispatchEvent(new CustomEvent('multivers:portail', { detail: { slug: p.slug, nom: p.nom, mode, densite } }));
 }
 function updateWarp(dt){
   const w = warp; w.t += dt;
@@ -902,7 +1020,7 @@ function updateWarp(dt){
     state = 'arrive';
     $('#arrive').style.setProperty('--c', w.p.couleur);
     $('#arriveT').textContent = w.p.nom;
-    $('#arriveTxt').textContent = `${w.p.sous}. La scène de cet univers se chargera ici : c'est ton univers d'entrée, il décide des anecdotes et de la suite de ton voyage.`;
+    $('#arriveTxt').textContent = `${w.p.sous}. La scène de cet univers se chargera ici avec ${densite === 'riche' ? '5 à 7 anecdotes' : '3 anecdotes'}. ${mode === 'exploration' ? 'Mode exploration : à chaque objet-portail, tu choisiras entre 2 univers.' : 'Mode guidé : le multivers choisira la suite de ton voyage pour toi.'}`;
     $('#arrive').hidden = false; $('#btnBack').focus();
   }
 }
@@ -971,6 +1089,7 @@ function updateWorld(dt, t){
   pollenData.forEach((d, k) => { pa[k * 3] = d.x + Math.sin(tm * d.sp + d.ph) * 1.4; pa[k * 3 + 1] = d.y + Math.sin(tm * d.sp * 1.7 + d.ph) * 0.8; pa[k * 3 + 2] = d.z + Math.cos(tm * d.sp + d.ph) * 1.4; });
   pollen.geometry.attributes.position.needsUpdate = true;
   pollen.material.size = 0.2 + ambCur.stars * 0.12;
+  if (waterNormal) { waterNormal.offset.x += dt * 0.025 * m; waterNormal.offset.y += dt * 0.017 * m; }
   const ma = mist.geometry.attributes.position.array, ex = mist.userData.ex;
   mistData.forEach((d, k) => { d.life -= dt; if (d.life <= 0) { d.life = rr(1.2, 2.4); d.x = ex + rr(0, 1.5); d.y = POND.level + rr(-0.3, 0.2); d.z = rr(-2.4, 2.4); d.vx = rr(0.6, 1.6); d.vy = rr(-0.6, 0.6); d.vz = rr(-0.5, 0.5); }
     d.vy -= 3 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; ma[k * 3] = d.x; ma[k * 3 + 1] = d.y; ma[k * 3 + 2] = d.z; });
@@ -1027,12 +1146,27 @@ function buildSrNav(){
   const nav = $('#srnav');
   nav.innerHTML = UNIVERS.map((u, i) => `<button class="btn" data-i="${i}">Entrer dans ${u.nom}</button>`).join('');
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || state === 'warp' || state === 'arrive') return;
-    if (state === 'intro') startGame();
+    if (state === 'intro') { startGame(); if (state === 'intro') return; }
     const p = portals[+b.dataset.i]; const ux = -p.g.position.x / PR, uz = -p.g.position.z / PR;
     resetPlayer(p.g.position.x + ux * 4.5, p.g.position.z + uz * 4.5, Math.atan2(-ux, -uz)); enterPortal(p.i); });
 }
+function publishState(){
+  window.MULTIVERS = { mode, densite, ambiance: ambKey };
+  $('#brandSub').textContent = (mode ? MODES[mode] : 'Hall des portails') + ' · ' + (densite === 'riche' ? 'beaucoup d\u2019anecdotes' : 'peu d\u2019anecdotes');
+  document.querySelectorAll('[data-mode-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modeSet === mode)));
+  document.querySelectorAll('[data-dens]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dens === densite)));
+  window.dispatchEvent(new CustomEvent('multivers:reglages', { detail: { ...window.MULTIVERS } }));
+}
+function chooseMode(m){
+  mode = m; store.mode = m; save();
+  document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === m)));
+  $('#btnPlay').disabled = false;
+  const h = $('#modeHint'); h.classList.remove('warn'); h.textContent = MODES[m] + ' choisi. Tu pourras le changer dans les réglages.';
+  publishState();
+}
 function startGame(){
   if (state !== 'intro') return;
+  if (!mode) { const h = $('#modeHint'); h.textContent = 'Choisis d\u2019abord ton mode de voyage pour entrer dans le multivers.'; h.classList.add('warn'); document.querySelector('.mode').focus(); return; }
   state = 'play'; camLerp = 0.7; document.body.classList.remove('intro'); $('#start').hidden = true; $('#c').focus();
   if (!store.vu) { setTimeout(() => toast('Approche-toi d’un portail et traverse-le pour choisir ton univers d’entrée.'), 1600); store.vu = 1; save(); }
 }
@@ -1073,8 +1207,11 @@ addEventListener('gamepadconnected', () => { padOn = true; promptKey = ''; toast
 addEventListener('gamepaddisconnected', () => { padOn = !!readPad(); promptKey = ''; });
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
 $('#btnPlay').addEventListener('click', startGame);
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => chooseMode(b.dataset.mode)));
+document.querySelectorAll('[data-mode-set]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.modeSet; store.mode = mode; save(); publishState(); toast(MODES[mode] + ' activé.'); }));
+document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => { densite = b.dataset.dens; store.densite = densite; save(); publishState(); toast(densite === 'riche' ? 'Beaucoup d\u2019anecdotes : 5 à 7 par scène.' : 'Peu d\u2019anecdotes : 3 par scène.'); }));
 $('#btnBack').addEventListener('click', backToHall);
-$('#btnAmb').addEventListener('click', () => { ambKey = AMB_KEYS[(AMB_KEYS.indexOf(ambKey) + 1) % AMB_KEYS.length]; ambSet(ambKey); store.amb = ambKey; save(); });
+$('#btnAmb').addEventListener('click', () => { ambKey = AMB_KEYS[(AMB_KEYS.indexOf(ambKey) + 1) % AMB_KEYS.length]; ambSet(ambKey); store.amb = ambKey; save(); publishState(); });
 $('#btnSet').addEventListener('click', () => { const s = $('#settings'); s.hidden = !s.hidden; $('#btnSet').setAttribute('aria-expanded', String(!s.hidden)); });
 $('#setClose').addEventListener('click', () => { $('#settings').hidden = true; $('#btnSet').setAttribute('aria-expanded', 'false'); $('#c').focus(); });
 document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { quality = b.dataset.q; store.quality = quality; save(); applyQuality(); }));
@@ -1101,7 +1238,7 @@ function frame(){
 try {
   await build();
   document.body.classList.add('ready');
-  $('#start').hidden = false; $('#btnPlay').focus();
+  $('#start').hidden = false; publishState(); document.querySelector('.mode').focus();
   frame();
 } catch (err) {
   console.error(err);
